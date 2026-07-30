@@ -12,7 +12,7 @@ A fast, lightweight, Markdown-first note-taking web application with local-first
 
 ## Tech Stack
 
-- **Frontend**: Vite, TypeScript, Tailwind CSS, CodeMirror 6, IndexedDB
+- **Frontend**: Vite, TypeScript, Vanilla CSS, CodeMirror 6, IndexedDB (0 framework)
 - **Backend**: Go (Chi router), SQLite (`modernc.org/sqlite`), WebSockets, JWT Authentication
 
 ## Getting Started

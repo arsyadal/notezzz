@@ -1,6 +1,6 @@
 import type { Note } from '../types'
 
-const API = 'http://localhost:8080'
+const API = ''
 
 function getToken(): string | null {
   return localStorage.getItem('notezzz_token')

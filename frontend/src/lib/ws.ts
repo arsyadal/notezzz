@@ -7,7 +7,7 @@ type WSCallback = {
   onReconnect?: () => void
 }
 
-const API = 'http://localhost:8080'
+const WS_URL = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`
 
 let ws: WebSocket | null = null
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
@@ -18,8 +18,7 @@ export function connectWS(callbacks: WSCallback) {
   const token = localStorage.getItem('notezzz_token')
   if (!token) return
 
-  const wsUrl = API.replace('http://', 'ws://').replace('https://', 'wss://')
-  ws = new WebSocket(`${wsUrl}/ws?token=${token}`)
+  ws = new WebSocket(`${WS_URL}/ws?token=${token}`)
 
   ws.onopen = () => {
     cb?.onReconnect?.()
