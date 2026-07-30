@@ -9,6 +9,7 @@ backend/*.db-shm
 frontend/node_modules/
 frontend/dist/
 frontend/pnpm-lock.yaml
+frontend/src/assets/
 
 # OS
 .DS_Store
