@@ -52,3 +52,8 @@ export async function searchNotes(q: string): Promise<Note[]> {
     n.content.toLowerCase().includes(lower)
   )
 }
+
+export async function clearAllNotes(): Promise<void> {
+  const db = await dbPromise
+  await db.clear('notes')
+}

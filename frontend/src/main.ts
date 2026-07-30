@@ -1,6 +1,6 @@
 import './style.css'
 import type { Note } from './types'
-import { getAllNotes, getNote, saveNote, deleteNote as localDelete, searchNotes } from './db'
+import { getAllNotes, getNote, saveNote, deleteNote as localDelete, searchNotes, clearAllNotes } from './db'
 import { createEditor, setEditorContent } from './editor'
 import { renderNoteList } from './sidebar'
 import * as api from './lib/api'
@@ -146,8 +146,9 @@ authForm.addEventListener('submit', async (e) => {
   }
 })
 
-btnLogout.addEventListener('click', () => {
+btnLogout.addEventListener('click', async () => {
   api.logout()
+  await clearAllNotes()
   notes = []
   selectedId = null
   currentNote = null
