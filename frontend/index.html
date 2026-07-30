@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notezzz</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body>
+  <div id="auth-page">
+    <div class="auth-box">
+      <h1>Notezzz</h1>
+      <p class="auth-subtitle">Catatan ringan, sync otomatis</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login">Masuk</button>
+        <button class="auth-tab" id="tab-register">Daftar</button>
+      </div>
+      <form id="auth-form">
+        <input type="email" id="auth-email" placeholder="Email" required />
+        <input type="password" id="auth-password" placeholder="Password" required />
+        <p class="auth-error" id="auth-error"></p>
+        <button type="submit" class="auth-btn" id="auth-btn">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" style="display:none">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>Notezzz</h1>
+        <button class="btn-new" id="btn-new" title="Catatan baru">+</button>
+      </div>
+      <div class="sidebar-user">
+        <span id="user-email"></span>
+        <button class="btn-logout" id="btn-logout">Keluar</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="Cari catatan..." />
+      </div>
+      <div class="note-list" id="note-list"></div>
+    </aside>
+    <main class="editor-wrap" id="editor-wrap">
+      <div id="offline-bar" style="display:none">Tidak ada koneksi — perubahan disimpan lokal</div>
+      <div class="editor-header">
+        <button class="mobile-back" id="mobile-back">← Kembali</button>
+        <input class="editor-title" id="editor-title" placeholder="Tanpa judul" />
+        <div class="editor-actions">
+          <button class="btn-preview" id="btn-preview">Preview</button>
+          <button class="btn-delete" id="btn-delete">Hapus</button>
+        </div>
+      </div>
+      <div class="editor-content" id="editor-content">
+        <div class="empty-state" id="empty-state">
+          <div class="icon">📝</div>
+          <p>Pilih catatan atau buat baru</p>
+        </div>
+        <div class="preview-wrap" id="preview-wrap" style="display:none"></div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Backend
+backend/server.exe
+backend/data/
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/pnpm-lock.yaml
+
+# OS
+.DS_Store
+Thumbs.db
