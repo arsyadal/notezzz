@@ -48,7 +48,7 @@ func main() {
 	})
 
 	r.Route("/api/notes", func(r chi.Router) {
-		r.Use(middleware.JWTAuth(jwtSecret))
+		r.Use(middleware.JWTAuth(userStore, jwtSecret))
 		r.Get("/", noteHandler.List)
 		r.Post("/", noteHandler.Create)
 		r.Put("/{id}", noteHandler.Update)

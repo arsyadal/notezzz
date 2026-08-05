@@ -14,3 +14,8 @@ frontend/src/assets/
 # OS
 .DS_Store
 Thumbs.db
+
+# Environment Variables
+.env
+.env.*
+!.env.example

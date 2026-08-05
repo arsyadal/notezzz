@@ -5,6 +5,7 @@ import { createEditor, setEditorContent } from './editor'
 import { renderNoteList } from './sidebar'
 import * as api from './lib/api'
 import { connectWS, disconnectWS } from './lib/ws'
+import { getClerk, loginWithGoogle, loginWithGitHub, logoutClerk } from './lib/clerk'
 import { marked } from 'marked'
 
 let notes: Note[] = []
@@ -28,18 +29,21 @@ const btnPreview = document.getElementById('btn-preview') as HTMLButtonElement
 const btnDelete = document.getElementById('btn-delete') as HTMLButtonElement
 const previewWrap = document.getElementById('preview-wrap')!
 const btnLogout = document.getElementById('btn-logout') as HTMLButtonElement
+const btnSettings = document.getElementById('btn-settings') as HTMLButtonElement
+const btnSettingsClose = document.getElementById('btn-settings-close') as HTMLButtonElement
+const settingsModal = document.getElementById('settings-modal')!
 const userEmail = document.getElementById('user-email')!
 const editorWrap = document.getElementById('editor-content')!
 const emptyState = document.getElementById('empty-state')!
-const tabLogin = document.getElementById('tab-login')!
-const tabRegister = document.getElementById('tab-register')!
-const authForm = document.getElementById('auth-form') as HTMLFormElement
-const authEmail = document.getElementById('auth-email') as HTMLInputElement
-const authPassword = document.getElementById('auth-password') as HTMLInputElement
-const authBtn = document.getElementById('auth-btn') as HTMLButtonElement
-const authError = document.getElementById('auth-error')!
+const btnGoogleLogin = document.getElementById('btn-google-login') as HTMLButtonElement
+const btnGithubLogin = document.getElementById('btn-github-login') as HTMLButtonElement
 
-let authMode: 'login' | 'register' = 'login'
+const themeBtns = document.querySelectorAll('.theme-btn') as NodeListOf<HTMLButtonElement>
+const btnExportJson = document.getElementById('btn-export-json') as HTMLButtonElement
+const btnExportMd = document.getElementById('btn-export-md') as HTMLButtonElement
+const btnExportActive = document.getElementById('btn-export-active') as HTMLButtonElement
+const statTotalNotes = document.getElementById('stat-total-notes')!
+
 let previewMode = false
 
 // Editor
@@ -86,11 +90,18 @@ function showAuth() {
   disconnectWS()
 }
 
-function showApp() {
+async function showApp() {
   authPage.style.display = 'none'
   appEl.style.display = 'flex'
-  const user = JSON.parse(localStorage.getItem('notezzz_user') || '{}')
-  userEmail.textContent = user.email || ''
+  
+  const clerk = await getClerk()
+  if (clerk?.user) {
+    userEmail.textContent = clerk.user.primaryEmailAddress?.emailAddress || ''
+  } else {
+    const user = JSON.parse(localStorage.getItem('notezzz_user') || '{}')
+    userEmail.textContent = user.email || ''
+  }
+
   connectWS({
     onUpdate: (note) => handleWSUpdate(note),
     onDelete: (id) => handleWSDelete(id),
@@ -102,52 +113,16 @@ function showApp() {
   })
 }
 
-function showLogin() {
-  authMode = 'login'
-  tabLogin.className = 'auth-tab active'
-  tabRegister.className = 'auth-tab'
-  authBtn.textContent = 'Masuk'
-  authError.textContent = ''
-}
+btnGithubLogin?.addEventListener('click', () => {
+  loginWithGitHub()
+})
 
-function showRegister() {
-  authMode = 'register'
-  tabRegister.className = 'auth-tab active'
-  tabLogin.className = 'auth-tab'
-  authBtn.textContent = 'Daftar'
-  authError.textContent = ''
-}
-
-tabLogin.addEventListener('click', showLogin)
-tabRegister.addEventListener('click', showRegister)
-
-authForm.addEventListener('submit', async (e) => {
-  e.preventDefault()
-  authBtn.disabled = true
-  authBtn.textContent = 'Memproses...'
-  authError.textContent = ''
-
-  try {
-    if (authMode === 'login') {
-      await api.login(authEmail.value, authPassword.value)
-    } else {
-      await api.register(authEmail.value, authPassword.value)
-    }
-    authEmail.value = ''
-    authPassword.value = ''
-    await syncFromServer()
-    showApp()
-    loadNotes()
-  } catch (err: any) {
-    authError.textContent = err.message
-  } finally {
-    authBtn.disabled = false
-    authBtn.textContent = authMode === 'login' ? 'Masuk' : 'Daftar'
-  }
+btnGoogleLogin?.addEventListener('click', () => {
+  loginWithGoogle()
 })
 
 btnLogout.addEventListener('click', async () => {
-  api.logout()
+  await logoutClerk()
   await clearAllNotes()
   notes = []
   selectedId = null
@@ -375,6 +350,89 @@ document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'p') { e.preventDefault(); if (currentNote) togglePreview() }
 })
 
+// --- Theme & Settings Modal ---
+function applyTheme(theme: 'dark' | 'light' | 'system') {
+  localStorage.setItem('notezzz_theme', theme)
+  let effectiveTheme = theme
+  if (theme === 'system') {
+    effectiveTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+  if (effectiveTheme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light')
+  } else {
+    document.documentElement.removeAttribute('data-theme')
+  }
+  themeBtns.forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.theme === theme)
+  })
+}
+
+function initTheme() {
+  const savedTheme = (localStorage.getItem('notezzz_theme') as 'dark' | 'light' | 'system') || 'dark'
+  applyTheme(savedTheme)
+}
+
+themeBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const theme = btn.dataset.theme as 'dark' | 'light' | 'system'
+    if (theme) applyTheme(theme)
+  })
+})
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  const savedTheme = localStorage.getItem('notezzz_theme')
+  if (savedTheme === 'system') applyTheme('system')
+})
+
+async function openSettings() {
+  const allNotes = await getAllNotes()
+  const activeCount = allNotes.filter(n => !n.deleted).length
+  statTotalNotes.textContent = activeCount.toString()
+  settingsModal.style.display = 'flex'
+}
+
+function closeSettings() {
+  settingsModal.style.display = 'none'
+}
+
+btnSettings.addEventListener('click', openSettings)
+btnSettingsClose.addEventListener('click', closeSettings)
+settingsModal.addEventListener('click', (e) => {
+  if (e.target === settingsModal) closeSettings()
+})
+
+// --- Export Functions ---
+function downloadFile(content: string, filename: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+btnExportJson.addEventListener('click', async () => {
+  const allNotes = await getAllNotes()
+  const activeNotes = allNotes.filter(n => !n.deleted)
+  const dateStr = new Date().toISOString().slice(0, 10)
+  downloadFile(JSON.stringify(activeNotes, null, 2), `notezzz-backup-${dateStr}.json`, 'application/json')
+})
+
+btnExportMd.addEventListener('click', async () => {
+  const allNotes = await getAllNotes()
+  const activeNotes = allNotes.filter(n => !n.deleted)
+  const dateStr = new Date().toISOString().slice(0, 10)
+  const content = activeNotes.map(n => `# ${n.title || 'Tanpa Judul'}\n\n${n.content}`).join('\n\n---\n\n')
+  downloadFile(content, `notezzz-all-notes-${dateStr}.md`, 'text/markdown')
+})
+
+btnExportActive.addEventListener('click', () => {
+  if (!currentNote) return alert('Pilih catatan yang ingin diekspor terlebih dahulu')
+  const filename = (currentNote.title || 'catatan').replace(/[^a-z0-9_-]/gi, '_').toLowerCase()
+  downloadFile(currentNote.content, `${filename}.md`, 'text/markdown')
+})
+
 // Online / offline
 window.addEventListener('offline', () => {
   offlineBar.style.display = ''
@@ -393,13 +451,22 @@ if ('serviceWorker' in navigator) {
 }
 
 // Init
-hideEditor()
+async function initApp() {
+  initTheme()
+  hideEditor()
 
-if (api.isLoggedIn()) {
-  syncFromServer().then(() => {
-    loadNotes()
-    showApp()
-  })
-} else {
-  showAuth()
+  const clerk = await getClerk()
+  if (clerk?.user) {
+    await syncFromServer()
+    await loadNotes()
+    await showApp()
+  } else if (api.isLoggedIn()) {
+    await syncFromServer()
+    await loadNotes()
+    await showApp()
+  } else {
+    showAuth()
+  }
 }
+
+initApp()

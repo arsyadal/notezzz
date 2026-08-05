@@ -1,13 +1,10 @@
 import type { Note } from '../types'
+import { getClerkToken, logoutClerk } from './clerk'
 
 const API = ''
 
-function getToken(): string | null {
-  return localStorage.getItem('notezzz_token')
-}
-
 async function req(path: string, opts: RequestInit = {}): Promise<any> {
-  const token = getToken()
+  const token = await getClerkToken()
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(opts.headers as Record<string, string>),
@@ -43,8 +40,7 @@ export async function login(email: string, password: string) {
 }
 
 export function logout() {
-  localStorage.removeItem('notezzz_token')
-  localStorage.removeItem('notezzz_user')
+  logoutClerk()
 }
 
 export function isLoggedIn(): boolean {

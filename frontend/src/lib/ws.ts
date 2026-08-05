@@ -1,4 +1,5 @@
 import type { Note } from '../types'
+import { getClerkToken } from './clerk'
 
 type WSCallback = {
   onUpdate: (note: Note) => void
@@ -13,9 +14,9 @@ let ws: WebSocket | null = null
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
 let cb: WSCallback | null = null
 
-export function connectWS(callbacks: WSCallback) {
+export async function connectWS(callbacks: WSCallback) {
   cb = callbacks
-  const token = localStorage.getItem('notezzz_token')
+  const token = await getClerkToken()
   if (!token) return
 
   ws = new WebSocket(`${WS_URL}/ws?token=${token}`)

@@ -42,11 +42,13 @@ Legend: `🟢 Easy` `🟡 Medium` `🔴 Hard`
 - [x] `🟡` PWA manifest + service worker (installable)
 - [x] `🟢` Auto-delete notes >30 days (goroutine every 1h)
 - [x] `🟡` Shortcuts: Ctrl+N, Ctrl+K, Ctrl+S, Ctrl+Shift+F, Ctrl+P
+- [x] `🟢` Settings modal (theme toggle, export notes)
+
+---
 
 ## 📋 Backlog
 
-### M4: Polish (remaining)
-- [ ] `🟢` Settings modal (theme toggle, export notes)
+*(Semua milestone M1 - M4 MVP sudah selesai!)*
 
 ---
 

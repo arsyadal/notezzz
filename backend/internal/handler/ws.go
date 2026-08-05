@@ -7,7 +7,6 @@ import (
 	"notezzz/internal/middleware"
 	"notezzz/internal/sync"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/gorilla/websocket"
 )
 
@@ -33,21 +32,7 @@ func (h *WSHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := jwt.Parse(tokenStr, func(t *jwt.Token) (interface{}, error) {
-		return []byte(h.secret), nil
-	})
-	if err != nil || !token.Valid {
-		http.Error(w, "invalid token", http.StatusUnauthorized)
-		return
-	}
-
-	claims, ok := token.Claims.(jwt.MapClaims)
-	if !ok {
-		http.Error(w, "invalid token", http.StatusUnauthorized)
-		return
-	}
-
-	userID, _ := claims["user_id"].(string)
+	userID, _ := middleware.ParseTokenUserID(tokenStr, h.secret)
 	if userID == "" {
 		http.Error(w, "invalid token", http.StatusUnauthorized)
 		return

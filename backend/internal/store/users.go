@@ -40,3 +40,15 @@ func (s *UserStore) GetByID(id string) (*model.User, error) {
 	}
 	return &u, nil
 }
+
+func (s *UserStore) Upsert(id, email string) error {
+	if email == "" {
+		email = id + "@clerk.user"
+	}
+	_, err := s.db.Exec(
+		`INSERT INTO users (id, email, password_hash, created_at) VALUES (?, ?, '', datetime('now'))
+		 ON CONFLICT(id) DO UPDATE SET email=excluded.email`,
+		id, email,
+	)
+	return err
+}
